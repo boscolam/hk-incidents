@@ -4,11 +4,13 @@ Goal: keep `data/hk_incidents.json` up to date with Hong Kong data breach / hack
 incidents, then push to GitHub so https://boscolam.github.io/hk-incidents/ updates.
 
 1. Read `data/hk_incidents.json`; note every `organization` and `aliases`.
-2. Search the web for new or updated Hong Kong incidents from the last 3 days, e.g.
-   - `香港 資料外洩` · `香港 黑客 入侵` · `私隱專員公署 資料外洩 通報` · `香港 勒索軟件`
-   - `Hong Kong data breach` · `Hong Kong hacked customer data` · `PCPD data breach`
+2. Get recent headlines: `python3 -I fetch_news.py 3` (Google News RSS, last 3 days).
+   The WebSearch tool is blocked by the Vertex AI org policy - don't use it.
+   For a promising headline, open the link with WebFetch (or curl) to read the details.
    Prefer PCPD (pcpd.org.hk) and established outlets (RTHK, HK01, 明報, am730,
-   文匯報, SCMP, The Standard, i-Cable, TVB, 星島, 東網).
+   文匯報, SCMP, The Standard, i-Cable, TVB, 星島, 東網). Ignore non-HK incidents
+   (e.g. FIFA, overseas exchanges) and general policy / commentary articles.
+   For `sources`, use the outlet's own article URL, not the news.google.com link.
 3. Add an incident only if it is a Hong Kong organisation (or affects Hong Kong people)
    and at least one credible news article or official statement supports it.
    - Skip duplicates: same organisation or alias already listed -> update that entry
