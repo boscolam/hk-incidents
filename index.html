@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>香港主要資料外洩及相關事件一覽</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+    /* Theme taken from SecurityNewWeb static/css/style.css */
+    :root {
+        --bg-dark: #0f1419; --bg-card: #1a1f2e; --bg-input: #2a2f3e;
+        --text-primary: #e4e6eb; --text-secondary: #8b949e; --text-muted: #6c757d;
+        --critical: #dc3545; --warning: #ffc107; --border: #2d333b; --radius: 8px;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+                     'PingFang HK', 'Microsoft JhengHei', sans-serif;
+        background: var(--bg-dark); color: var(--text-primary); line-height: 1.6;
+        min-height: 100vh; padding: 20px;
+    }
+
+    /* Page styles taken from SecurityNewWeb templates/hk_incidents.html */
+    .hk-wrap { max-width: 1400px; margin: 0 auto; }
+    .hk-title {
+        text-align: center; margin: 4px 0 2px;
+        font-size: clamp(22px, 3vw, 34px); font-weight: 800;
+        color: #5fd3d0; letter-spacing: 1px;
+    }
+    .hk-sub { text-align: center; color: var(--text-secondary); font-size: 14px; margin-bottom: 14px; }
+    .hk-sub .live-dot {
+        display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+        background: #2ecc71; margin-right: 6px; animation: hkpulse 1.6s infinite;
+    }
+    @keyframes hkpulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+
+    .hk-toolbar {
+        display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between;
+        align-items: center; margin-bottom: 12px;
+    }
+    .hk-toolbar select, .hk-toolbar input {
+        padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+        background: var(--bg-input); color: var(--text-primary); font-size: 13px;
+    }
+    .hk-toolbar input { min-width: 220px; }
+    .hk-note { font-size: 12px; color: var(--text-secondary); }
+
+    .hk-table-wrap { overflow-x: auto; border: 2px solid #2b4c6f; border-radius: 6px; }
+    table.hk-table { width: 100%; border-collapse: collapse; background: #0e1a2b; min-width: 860px; }
+    .hk-table th {
+        background: #dfe6ee; color: #102030; font-size: 15px; padding: 8px 10px;
+        border-right: 1px solid #9fb0c0; text-align: center; white-space: nowrap;
+    }
+    .hk-table th.scale { background: #f0b429; }
+    .hk-table td {
+        padding: 6px 10px; border-top: 1px solid #22344d; border-right: 1px solid #22344d;
+        color: #e8eef5; vertical-align: middle; font-size: 14px;
+    }
+    .hk-table td.date {
+        background: #6cc3d5; color: #0b1a2a; font-weight: 700; white-space: nowrap; text-align: center;
+    }
+    .hk-table td.org { font-weight: 700; font-size: 15px; }
+    .hk-table td.scale { font-weight: 700; white-space: nowrap; }
+    .hk-table td.scale.unknown { color: #f0b429; }
+    .hk-table td.scale.unconfirmed::after { content: " (未確認)"; color: #f0b429; font-weight: 400; font-size: 12px; }
+    .hk-table td.data { color: #cfd8e3; }
+    .hk-table td.src { white-space: nowrap; font-size: 12px; }
+    .hk-table td.src a { color: #5fd3d0; margin-right: 6px; }
+    .hk-table tr.new td.org::before {
+        content: "NEW"; background: var(--critical); color: #fff; font-size: 10px;
+        padding: 1px 5px; border-radius: 3px; margin-right: 6px; vertical-align: middle;
+    }
+
+    .hk-total {
+        margin-top: 10px; padding: 12px; text-align: center; background: #0e1a2b;
+        border: 2px solid #2b4c6f; border-radius: 6px;
+    }
+    .hk-total .big { color: #f0b429; font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; }
+    .hk-total .small { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+    .hk-empty { color: var(--text-secondary); font-size: 13px; text-align: center; }
+    .hk-foot { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 14px; }
+    .hk-foot a { color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="hk-wrap">
+    <div class="hk-title"><span id="hkYear">-</span>年香港主要資料外洩及相關事件一覽</div>
+    <div class="hk-sub">
+        <span class="live-dot"></span>即時更新 · 更新至 <span id="hkUpdated">-</span>
+        （按公布／通報日期倒序排列）
+    </div>
+
+    <div class="hk-toolbar">
+        <div>
+            <select id="hkYearSelect" aria-label="年份"></select>
+            <input id="hkSearch" type="search" placeholder="搜尋機構／資料種類…" aria-label="搜尋">
+        </div>
+        <div class="hk-note" id="hkCheck"></div>
+    </div>
+
+    <div class="hk-table-wrap">
+        <table class="hk-table">
+            <thead><tr>
+                <th>日期</th><th>涉事機構／平台</th><th class="scale">受影響人數／規模</th>
+                <th>已公布外洩資料種類</th><th>來源</th>
+            </tr></thead>
+            <tbody id="hkRows"><tr><td colspan="5" class="hk-empty">載入中…</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="hk-total">
+        <div class="big">已公布可量化受影響人數合計：約 <span id="hkPeople">0</span> 人次</div>
+        <div class="small" id="hkTotalNote"></div>
+    </div>
+
+    <div class="hk-foot">資料來源：公開新聞報道及私隱專員公署公布 · 頁面每 5 分鐘自動檢查更新</div>
+</div>
+
+<script>
+(function () {
+    const DATA_URL = 'data/hk_incidents.json';
+    const REFRESH_MS = 5 * 60000;
+    let all = [], listUpdated = '', year = null, lastJson = '';
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g,
+        c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+    const num = n => Number(n || 0).toLocaleString('en-US');
+    const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+
+    function fmtDate(i) {
+        const [, m, d] = i.date.split('-').map(Number);
+        return i.precision === 'month' ? `${m}月` : `${m}月${d}日`;
+    }
+
+    function render() {
+        document.getElementById('hkYear').textContent = year;
+        const lu = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?/.exec(listUpdated || '');
+        document.getElementById('hkUpdated').textContent = lu
+            ? `${lu[1]}年${+lu[2]}月${+lu[3]}日` + (lu[4] ? ` ${lu[4]}:${lu[5]}` : '') : '-';
+
+        const q = document.getElementById('hkSearch').value.trim().toLowerCase();
+        const rows = all
+            .filter(i => i.date.startsWith(year))
+            .filter(i => !q || [i.organization, i.data_types, i.affected_text, ...(i.aliases || [])]
+                .join(' ').toLowerCase().includes(q))
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+        // NEW = reported within the last 2 days (Hong Kong time)
+        const newSince = Date.now() - 2 * 86400000;
+        document.getElementById('hkRows').innerHTML = rows.map(i => {
+            const isNew = Date.parse(i.date + 'T23:59:59+08:00') > newSince;
+            const scaleCls = i.affected_count == null ? 'unknown'
+                : (!i.confirmed && !/未確認|待確認/.test(i.affected_text || '') ? 'unconfirmed' : '');
+            const srcs = (i.sources || []).slice(0, 3).map(s => {
+                const src = typeof s === 'string' ? {url: s} : s;
+                return `<a href="${esc(safeUrl(src.url))}" target="_blank" rel="noopener noreferrer"
+                           title="${esc(src.title || '')}">${esc(src.name || host(src.url))}</a>`;
+            }).join('<br>') || '<span style="color:var(--text-muted)">—</span>';
+            return `<tr class="${isNew ? 'new' : ''}">
+                <td class="date">${esc(fmtDate(i))}</td>
+                <td class="org">${esc(i.organization)}</td>
+                <td class="scale ${scaleCls}">${esc(i.affected_text)}</td>
+                <td class="data">${esc(i.data_types)}</td>
+                <td class="src">${srcs}</td>
+            </tr>`;
+        }).join('') || '<tr><td colspan="5" class="hk-empty">暫無記錄</td></tr>';
+
+        // Totals: same rules as SecurityNewWeb hk_incidents.incident_totals()
+        const yr = all.filter(i => i.date.startsWith(year));
+        const sum = t => yr.filter(i => i.count_type === t && i.confirmed)
+                           .reduce((s, i) => s + (i.affected_count || 0), 0);
+        document.getElementById('hkPeople').textContent = num(sum('people'));
+        document.getElementById('hkTotalNote').textContent =
+            `（共 ${yr.length} 宗事件；另含約 ${num(sum('records'))} 宗紀錄／預訂；` +
+            `不含未確認及未公布個案 ${yr.filter(i => !i.confirmed).length} 宗）`;
+    }
+
+    function fillYears() {
+        const years = [...new Set(all.map(i => i.date.slice(0, 4)))].sort().reverse();
+        if (!year || !years.includes(year)) year = years[0] || String(new Date().getFullYear());
+        document.getElementById('hkYearSelect').innerHTML =
+            years.map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    async function load() {
+        try {
+            const r = await fetch(`${DATA_URL}?t=${Date.now()}`, {cache: 'no-store'});
+            if (!r.ok) throw new Error(r.status);
+            const text = await r.text();
+            if (text !== lastJson) {
+                lastJson = text;
+                const d = JSON.parse(text);
+                all = d.incidents || [];
+                listUpdated = d.updated_at || '';
+                fillYears();
+                render();
+            }
+            document.getElementById('hkCheck').textContent =
+                '上次檢查：' + new Date().toLocaleTimeString('zh-HK', {hour12: false, timeZone: 'Asia/Hong_Kong'});
+        } catch (e) {
+            document.getElementById('hkCheck').textContent = '暫時未能載入最新資料，顯示上次結果';
+        }
+    }
+
+    document.getElementById('hkYearSelect').addEventListener('change', e => { year = e.target.value; render(); });
+    document.getElementById('hkSearch').addEventListener('input', render);
+
+    load();
+    setInterval(load, REFRESH_MS);
+})();
+</script>
+</body>
+</html>
