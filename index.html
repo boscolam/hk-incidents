@@ -80,6 +80,65 @@
     .hk-empty { color: var(--text-secondary); font-size: 13px; text-align: center; }
     .hk-foot { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 14px; }
     .hk-foot a { color: var(--text-secondary); }
+
+    /* Earliest news publication time, under the date */
+    .hk-table td.date .first {
+        display: block; font-size: 11px; font-weight: 600; color: #123447; margin-top: 2px;
+        white-space: nowrap;
+    }
+
+    /* ------------------------------------------------------------
+       Mobile layout: body.is-mobile is set by JS when the visitor is on a
+       phone (small screen, touch screen or mobile browser). Each incident
+       becomes a card instead of a wide table row.
+       ------------------------------------------------------------ */
+    body.is-mobile { padding: 10px; }
+    body.is-mobile .hk-title { font-size: 21px; letter-spacing: 0; line-height: 1.35; }
+    body.is-mobile .hk-sub { font-size: 12px; }
+    body.is-mobile .hk-toolbar { flex-direction: column; align-items: stretch; gap: 6px; }
+    body.is-mobile .hk-toolbar > div:first-child { display: flex; gap: 6px; }
+    body.is-mobile .hk-toolbar input { min-width: 0; flex: 1; font-size: 16px; } /* 16px stops iOS zoom */
+    body.is-mobile .hk-toolbar select { font-size: 16px; }
+    body.is-mobile .hk-note { text-align: right; }
+    body.is-mobile .hk-table-wrap { border: none; overflow: visible; }
+    body.is-mobile table.hk-table { min-width: 0; background: transparent; }
+    body.is-mobile .hk-table thead { display: none; }
+    body.is-mobile .hk-table, body.is-mobile .hk-table tbody { display: block; }
+    body.is-mobile .hk-table tr {
+        display: grid; grid-template-columns: auto 1fr; gap: 0 10px;
+        background: #0e1a2b; border: 1px solid #2b4c6f; border-radius: 10px;
+        margin-bottom: 10px; overflow: hidden;
+    }
+    body.is-mobile .hk-table td { border: none; padding: 4px 12px; font-size: 14px; }
+    body.is-mobile .hk-table td.date {
+        grid-row: 1; grid-column: 1; align-self: stretch; display: flex; flex-direction: column;
+        justify-content: center; padding: 8px 10px; font-size: 14px;
+    }
+    body.is-mobile .hk-table td.org {
+        grid-row: 1; grid-column: 2; align-self: center; padding: 8px 12px 8px 0; font-size: 16px;
+        line-height: 1.35;
+    }
+    body.is-mobile .hk-table td.scale,
+    body.is-mobile .hk-table td.data,
+    body.is-mobile .hk-table td.src { grid-column: 1 / -1; white-space: normal; }
+    body.is-mobile .hk-table td.scale { padding-top: 10px; font-size: 15px; }
+    body.is-mobile .hk-table td.scale::before,
+    body.is-mobile .hk-table td.data::before,
+    body.is-mobile .hk-table td.src::before {
+        display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary);
+    }
+    body.is-mobile .hk-table td.scale::before { content: "受影響人數／規模"; }
+    body.is-mobile .hk-table td.data::before { content: "已公布外洩資料種類"; }
+    body.is-mobile .hk-table td.src::before { content: "來源"; }
+    body.is-mobile .hk-table td.src { padding-bottom: 10px; font-size: 13px; }
+    body.is-mobile .hk-table td.src a {
+        display: inline-block; margin: 2px 6px 2px 0; padding: 3px 8px; border-radius: 12px;
+        background: #13304a; text-decoration: none;
+    }
+    body.is-mobile .hk-table td.src br { display: none; }
+    body.is-mobile .hk-table td.hk-empty { grid-column: 1 / -1; }
+    body.is-mobile .hk-total .big { font-size: 18px; }
+    body.is-mobile .hk-total .small { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -87,7 +146,7 @@
     <div class="hk-title"><span id="hkYear">-</span>年香港主要資料外洩及相關事件一覽</div>
     <div class="hk-sub">
         <span class="live-dot"></span>即時更新 · 更新至 <span id="hkUpdated">-</span>
-        （按公布／通報日期倒序排列）
+        （按公布／通報日期倒序排列；「首報」為最早新聞發佈時間）
     </div>
 
     <div class="hk-toolbar">
@@ -118,6 +177,21 @@
 
 <script>
 (function () {
+    // ---- Mobile browser detection: small screen, touch-first device, or mobile UA ----
+    function isMobile() {
+        const ua = navigator.userAgent || '';
+        const mobileUA = /Android|iPhone|iPod|Windows Phone|Mobi|BlackBerry|Opera Mini/i.test(ua)
+            || (navigator.userAgentData && navigator.userAgentData.mobile);
+        const smallScreen = window.matchMedia('(max-width: 760px)').matches;
+        const touchPhone = window.matchMedia('(pointer: coarse)').matches
+            && Math.min(window.screen.width, window.screen.height) < 820;   // phones, also in landscape
+        return Boolean(mobileUA || smallScreen || touchPhone);
+    }
+    function applyLayout() { document.body.classList.toggle('is-mobile', isMobile()); }
+    applyLayout();
+    window.addEventListener('resize', applyLayout);
+    window.addEventListener('orientationchange', applyLayout);
+
     const DATA_URL = 'data/hk_incidents.json';
     const REFRESH_MS = 5 * 60000;
     let all = [], listUpdated = '', year = null, lastJson = '';
@@ -131,6 +205,17 @@
     function fmtDate(i) {
         const [, m, d] = i.date.split('-').map(Number);
         return i.precision === 'month' ? `${m}月` : `${m}月${d}日`;
+    }
+
+    // Earliest news publication time ("首報"), shown under the date.
+    // first_reported is Hong Kong time "YYYY-MM-DD HH:MM", or "YYYY-MM-DD" if only the date is known.
+    function fmtFirst(i) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}:\d{2}))?/.exec(i.first_reported || '');
+        if (!m) return '';
+        const sameDay = i.precision !== 'month' && `${m[1]}-${m[2]}-${m[3]}` === i.date;
+        if (sameDay && !m[4]) return '';                       // nothing more than the date itself
+        const text = sameDay ? m[4] : `${+m[2]}/${+m[3]}` + (m[4] ? ` ${m[4]}` : '');
+        return `<span class="first" title="最早新聞發佈時間（香港時間）">首報 ${esc(text)}</span>`;
     }
 
     function render() {
@@ -158,7 +243,7 @@
                            title="${esc(src.title || '')}">${esc(src.name || host(src.url))}</a>`;
             }).join('<br>') || '<span style="color:var(--text-muted)">—</span>';
             return `<tr class="${isNew ? 'new' : ''}">
-                <td class="date">${esc(fmtDate(i))}</td>
+                <td class="date">${esc(fmtDate(i))}${fmtFirst(i)}</td>
                 <td class="org">${esc(i.organization)}</td>
                 <td class="scale ${scaleCls}">${esc(i.affected_text)}</td>
                 <td class="data">${esc(i.data_types)}</td>

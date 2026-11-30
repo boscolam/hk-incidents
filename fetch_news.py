@@ -3,6 +3,7 @@
 
 Usage: python3 -I fetch_news.py [days]   (default 3)
 Output: one line per article, newest first: date | title | link
+(date = Hong Kong time 'YYYY-MM-DD HH:MM', or 'YYYY-MM-DD' when Google only gives the date)
 (Used instead of WebSearch, which is blocked by the Vertex AI org policy.)
 """
 import html
@@ -10,6 +11,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+from datetime import timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 DAYS = int(sys.argv[1]) if len(sys.argv) > 1 else 3
@@ -40,5 +42,8 @@ for q, lang in QUERIES:
         seen.add(title)
         rows.append((when, title, link))
 
+HKT = timezone(timedelta(hours=8))
 for when, title, link in sorted(rows, reverse=True):
-    print(f"{when:%Y-%m-%d %H:%M} | {title} | {link}")
+    # Google News reports older stories at exactly HH:00:00 GMT when only the date is known
+    stamp = f"{when:%Y-%m-%d}" if (when.minute == 0 and when.second == 0) else f"{when.astimezone(HKT):%Y-%m-%d %H:%M}"
+    print(f"{stamp} | {title} | {link}")

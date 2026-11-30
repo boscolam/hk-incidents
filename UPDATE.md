@@ -18,7 +18,12 @@ incidents, then push to GitHub so https://boscolam.github.io/hk-incidents/ updat
    - Never invent figures. Unknown count -> `affected_count: null`, `count_type: "unknown"`,
      `affected_text: "待公布"` or what the source says. `confirmed: true` only when the
      organisation or PCPD has announced the figure.
-   - Fields: `date` (announcement date, YYYY-MM-DD), `precision` (day|month),
+   - `first_reported`: the EARLIEST publication time of a news article about the incident,
+     Hong Kong time `YYYY-MM-DD HH:MM` (as printed by fetch_news.py), or `YYYY-MM-DD` when only
+     the date is known. Only count headlines that name the organisation, from the day before
+     `date` onwards. If a later run finds an earlier article, replace it with the earlier time.
+     The page shows it under the date as 「首報」.
+   - Fields: `date` (announcement date, YYYY-MM-DD), `precision` (day|month), `first_reported`,
      `organization`, `aliases`, `affected_text`, `affected_count`, `count_type`
      (people|records|unknown), `confirmed`, `data_types`, `sources` [{url, name, title}].
    - Write text in Traditional Chinese, matching the existing entries. Keep newest first.
