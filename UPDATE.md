@@ -1,0 +1,29 @@
+# Update procedure (run by Claude Code every hour)
+
+Goal: keep `data/hk_incidents.json` up to date with Hong Kong data breach / hacking
+incidents, then push to GitHub so https://boscolam.github.io/hk-incidents/ updates.
+
+1. Read `data/hk_incidents.json`; note every `organization` and `aliases`.
+2. Search the web for new or updated Hong Kong incidents from the last 3 days, e.g.
+   - `香港 資料外洩` · `香港 黑客 入侵` · `私隱專員公署 資料外洩 通報` · `香港 勒索軟件`
+   - `Hong Kong data breach` · `Hong Kong hacked customer data` · `PCPD data breach`
+   Prefer PCPD (pcpd.org.hk) and established outlets (RTHK, HK01, 明報, am730,
+   文匯報, SCMP, The Standard, i-Cable, TVB, 星島, 東網).
+3. Add an incident only if it is a Hong Kong organisation (or affects Hong Kong people)
+   and at least one credible news article or official statement supports it.
+   - Skip duplicates: same organisation or alias already listed -> update that entry
+     instead (new figures, extra source, confirmed status), don't add a second row.
+   - Never invent figures. Unknown count -> `affected_count: null`, `count_type: "unknown"`,
+     `affected_text: "待公布"` or what the source says. `confirmed: true` only when the
+     organisation or PCPD has announced the figure.
+   - Fields: `date` (announcement date, YYYY-MM-DD), `precision` (day|month),
+     `organization`, `aliases`, `affected_text`, `affected_count`, `count_type`
+     (people|records|unknown), `confirmed`, `data_types`, `sources` [{url, name, title}].
+   - Write text in Traditional Chinese, matching the existing entries. Keep newest first.
+4. If anything changed:
+   - set `updated_at` to the current Hong Kong time (`TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M'`)
+   - validate: `python3 -m json.tool data/hk_incidents.json > /dev/null`
+   - check `git diff` for secrets (see CLAUDE.md) - stop and ask if anything looks like one
+   - `git add data/hk_incidents.json && git commit -m "Update incidents <time>: <orgs>"`
+   - `git push`
+5. If nothing changed: don't commit. Report one line: "No new incidents (<time>)".
