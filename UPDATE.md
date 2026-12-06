@@ -23,9 +23,14 @@ incidents, then push to GitHub so https://boscolam.github.io/hk-incidents/ updat
      the date is known. Only count headlines that name the organisation, from the day before
      `date` onwards. If a later run finds an earlier article, replace it with the earlier time.
      The page shows it under the date as 「首報」.
+   - First outlet: add the article that gives `first_reported` to `sources` and set `"first": true`
+     on it (only one source per incident). Check the article's own publish time
+     (`article:published_time` meta / JSON-LD `datePublished`); Bing RSS times are unreliable.
+     If a later run finds an earlier article, move the flag to that source. The page lists the
+     flagged source first with a 「首報」 badge.
    - Fields: `date` (announcement date, YYYY-MM-DD), `precision` (day|month), `first_reported`,
      `organization`, `aliases`, `affected_text`, `affected_count`, `count_type`
-     (people|records|unknown), `confirmed`, `data_types`, `sources` [{url, name, title}].
+     (people|records|unknown), `confirmed`, `data_types`, `sources` [{url, name, title, first?}].
    - Write text in Traditional Chinese, matching the existing entries. Keep newest first.
 4. If anything changed:
    - set `updated_at` to the current Hong Kong time (`TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M'`)

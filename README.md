@@ -11,4 +11,5 @@ Based on the HK Incidents page of [SecurityNewWeb](https://github.com/boscolam/S
 Fields per incident: `date` (YYYY-MM-DD), `precision` (day|month), `first_reported` (earliest news
 time, HKT `YYYY-MM-DD HH:MM` or `YYYY-MM-DD`; shown as 首報), `organization`, `aliases`,
 `affected_text`, `affected_count` (number or null), `count_type` (people|records|unknown),
-`confirmed` (false = excluded from totals), `data_types`, `sources` [{url, name, title}].
+`confirmed` (false = excluded from totals), `data_types`, `sources` [{url, name, title, first}]
+(`first: true` on the outlet that reported first; the page lists it first with a 首報 badge).
