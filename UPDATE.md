@@ -11,6 +11,11 @@ incidents, then push to GitHub so https://boscolam.github.io/hk-incidents/ updat
    文匯報, SCMP, The Standard, i-Cable, TVB, 星島, 東網). Ignore non-HK incidents
    (e.g. FIFA, overseas exchanges) and general policy / commentary articles.
    For `sources`, use the outlet's own article URL, not the news.google.com link.
+   Read the whole headline: some are soft-worded (「遭攻擊 稱暫未泄資料」, 「保安事故」, 「循規審查」,
+   "compromised") or start with a tag ("Exclusive ｜ ..."). Titles can contain '|', so to compare runs
+   strip only the trailing link (`sed -E 's/ \| https?:[^ ]*$//'`); don't use `cut -d'|'`.
+   Extra Bing News RSS sweeps for soft wording: 遭攻擊, 網頁伺服器, 保安事故, 私隱公署 循規審查,
+   私隱公署 回覆, "Hong Kong" compromised.
 2b. Dark-web claims (clear-web trackers only): `python3 -I check_leaksites.py 7` lists Hong Kong victims
    recently claimed on ransomware leak sites (ransomware.live, ransomlook.io). Never open .onion sites and never
    download or store leaked data. A listing is only a criminal group's claim: search news (Bing News RSS) for the
