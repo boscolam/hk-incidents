@@ -1,4 +1,4 @@
-# Update procedure (run by Claude Code every hour)
+# Update procedure (run by Claude Code once a day)
 
 Goal: keep `data/hk_incidents.json` up to date with Hong Kong data breach / hacking
 incidents, then push to GitHub so https://boscolam.github.io/hk-incidents/ updates.
